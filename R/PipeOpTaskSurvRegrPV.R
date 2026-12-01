@@ -61,10 +61,9 @@
 #' Must be less or equal to the maximum event time.
 #'
 #' * `predict_type` :: `factor()`\cr
-#' This variable let define the quantity which should be used as a target. It has to be a character string
-#' out of this set: {"surv", "rmst", "pstate"}. Per default it is "surv", which takes the
-#' survival function as the target variable.
-#' This argumented is put inside the "`pseudo`" function from the packet "`survival`". 
+#' This variable let define the quantity which should be used as a target. 
+#' The parameter levels are "`survival`" and "`rmst`" with default "survival".
+#' This argument is put inside the "`pseudo`" function from the packet "`survival`". 
 #'
 #' * `pv_test` :: `factor()`\cr
 #' Determines wheter the testset gets a pseudo-value target or not.
@@ -77,13 +76,45 @@
 #'
 #' @references
 #' `r format_bib("piller_2026")`
-#' `r frormat_bib("overgaard_2017")`
+#' `r format_bib("overgaard_2017")`
 #'
-#' @seealso
+#' @seealso [pipeline_survtoregr_pv]
 #' @family Transformation PipeOps
-#' @examplesIf condition
-#' # example code
-#'
+#' @examplesIf (mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3extralearners"), quietly = TRUE))
+#' \dontrun{
+#'   library(mlr3)
+#'   library(mlr3learners)
+#'   library(mlr3pipelines)
+#'   
+#'   task = tsk("lung")
+#'   
+#'   # split the task into train and test subtask
+#'   part = partition(task)
+#'   task_train = task$clone()$filter(part$train)
+#'   task_test = task$clone()$filter(part$test)
+#'   
+#'   # define the pv pipeop:
+#'   po_pv = po("trafotask_survregr_pv", tau = 365)
+#'   
+#'   # during training, output is a regression task
+#'   task_regr_train = po_pv$train(list(task_train))[[1]]
+#'   task_regr_train
+#'   
+#'   # during prediction, output is a regression task
+#'   task_regr_test = po_pv$predict(list(task_test))[[1]]
+#'   task_regr_test
+#'   
+#'   # train regr learner on regression task formed during train
+#'   learner = lrn("regr.gam")
+#'   learner$train(task_regr_train)
+#'   
+#'   # predict from regr learner using the test output task
+#'   p = learner$predict(task_regr_test)
+#'   
+#'   # evaluate prediction with regr measures
+#'   p$score(msr("regr.mse"))
+#'   p$score(msr("regr.mae"))
+#' }
 #' @export
 PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
   inherit = mlr3pipelines::PipeOp,
@@ -150,15 +181,17 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       # cat("Times length:", length(task$times()), "\n")
       # cat("Status length:", length(task$status()), "\n")
       
-      surv_fit <- survival::survfit(Surv(task$times(), task$status()) ~ 1)
-      sum_fit <- summary(surv_fit)
+      d = data.frame(time = task$times(), status = task$status())
+      surv_fit = do.call(survival::survfit,
+                         list(formula = survival::Surv(time, status) ~ 1, data = d))
+      
       
       # cat("fit_call:", surv_fit$call, "\n")
       # cat("fit_nrows:", nrow(fit$model), "\n")
       # cat("Task:", task$nrow, "\n")
       # cat("Fit n:", surv_fit$n, "\n")
       
-      
+      sum_fit <- summary(surv_fit)
       km <- summary(surv_fit, time = tau)$surv
       time_before_tau <- which(sum_fit$time <= tau)
       na <- sum_fit$cumhaz[time_before_tau]
@@ -181,9 +214,9 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
         d_na <- diff(c(0, na))
         
         vapply(seq(t), function(i) {
-          risk_ind <- ifelse(summary(surv_fit)$time[time_before_tau] <= t[i], 1, 0)
-          count_process <- ifelse(summary(surv_fit)$time[time_before_tau] == t[i] & s[i] == 1, 1, 0)
-          km * (1 + sum((risk_ind * d_na - count_process)/risk_ind_mean))
+          risk_ind <- ifelse(sum_fit$time[time_before_tau] <= t[i], 1, 0)
+          count_process <- ifelse(sum_fit$time[time_before_tau] == t[i] & s[i] == 1, 1, 0)
+          km * (1 - sum((count_process - risk_ind * d_na)/(risk_ind_mean * (1 - d_na))))
         }, numeric(1))
       }
       
@@ -208,7 +241,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       
       # PV for D_train with IJ: 
       # pv_false <- survival::pseudo(surv_fit, times = tau, type = predict_type, collapse = FALSE)
-      pv <- survival::pseudo(surv_fit, times = tau, type = predict_type, collapse = TRUE)
+      pv = survival::pseudo(surv_fit, times = tau, type = predict_type)
       
       
       # cat("PV false length:", length(pv_false), "\n")
@@ -221,10 +254,14 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       names(pv) <- NULL
       
       data = task$data()
+      data$original_id = task$row_ids
+      backend_data = mlr3::as_data_backend(
+        data,
+        primary_key = "original_id"
+      )
       
       # add pseudo-values to original data:
       data[["pv"]] = pv
-      
       
       time_var = task$target_names[1]
       cens_var = task$target_names[2]
@@ -242,7 +279,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       self$state$pv_test = pv_test
       
       # create regression task:
-      task_pv = TaskRegr$new(id = paste0(task$id, "_PV"), backend = data,
+      task_pv = TaskRegr$new(id = paste0(task$id, "_PV"), backend = backend_data,
                              target = "pv")
 
       # pass on regrtask
@@ -268,6 +305,12 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       }
     
       data = task$data()
+      data$original_id = task$row_ids
+      backend_data = mlr3::as_data_backend(
+        data,
+        primary_key = "original_id"
+      )
+      
       time_var = task$target_names[1]
       status_var = task$target_names[2]
       
@@ -281,7 +324,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       data[["pv"]] = pv
       
       # create regression task
-      task_regr = TaskRegr$new(id = paste0(task$id, "_PV"), backend = data,
+      task_regr = TaskRegr$new(id = paste0(task$id, "_PV"), backend = backend_data,
                                target = "pv")
 
       # keep original data

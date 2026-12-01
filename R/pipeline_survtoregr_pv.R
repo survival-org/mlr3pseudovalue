@@ -12,9 +12,9 @@
 #' 
 #' @param predict_type (`character`)\cr
 #' Determines the target variable \theta. The parameter is directly used in the infinitesimal jackknife
-#' calculation of *survival::pseudo()*. It has to be one of these three options:
-#' "`surv`" (for the survival function), "`rmst`" (for the restricted mean survival time), "`pstate`"
-#' (for the cumulative incidence function) . Is set to "`surv`" per default.
+#' calculation of *survival::pseudo()*. It has to be one of these thwo options:
+#' "`survival`" (for the survival function) or "`rmst`" (for the restricted mean survival time).
+#' Is set to "`survival`" per default.
 #' 
 #' @param pv_test (`character`)\cr
 #' Determines wheter the pseudo-values gets calculated for the testset or not.
@@ -49,7 +49,7 @@ pipeline_survtoregr_pv <- function(learner, tau, predict_type = "survival", pv_t
   # Checking arguments:
   assert_learner(learner, task_type = "regr")
   checkmate::assertNumber(tau, lower = 0)
-  checkmate::assertSubset(predict_type, c("survival", "rmst", "pstate"))
+  checkmate::assertSubset(predict_type, c("survival", "rmst"))
   checkmate::assertSubset(pv_test, c("none", "influence"))
   
   # Create graph instance:

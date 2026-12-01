@@ -26,9 +26,8 @@
 #'
 #' @references
 #' `r format_bib("piller_2026")`
-#' @seealso
+#' @seealso [pipeline_survtoregr_pv]
 #' @family Transformation PipeOps
-#' EVTL EXAMPLE CODE
 #' @export
 PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
   inherit = mlr3pipelines::PipeOp,
