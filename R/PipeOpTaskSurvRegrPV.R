@@ -296,5 +296,4 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
   )
 )
 
-# mlr_pipeops$add("trafotask_survregr_pv", PipeOpTaskSurvRegrPV)
-# register_pipeop("trafotask_survregr_pv", PipeOpTaskSurvRegrPV)
+register_pipeop("trafotask_survregr_pv", PipeOpTaskSurvRegrPV)

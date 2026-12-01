@@ -24,10 +24,10 @@
 #' `"influence"`: Builds the target from the stored influence function from .train().
 #' Per default set to `"none"`.
 #' 
-#' 
 #' @param graph_learner (`logical(1)`)\cr
 #' If `TRUE` returns wraps the [Graph][mlr3pipelines::Graph] as a
 #' [GraphLearner][mlr3pipelines::GraphLearner] otherwise (default) returns as a `Graph`.
+#' 
 #' 
 #' @details
 #' The pipeline consists of the following steps:
@@ -36,6 +36,7 @@
 #' 2. A [LearnerRegr][mlr3::LearnerRegr] is fit and predicted on the new `TaskRegr`.
 #' 3. [PipeOpPredRegrSurvPV] transforms the resulting [PredictionRegr][mlr3::PredictionRegr]
 #' to [PredictionSurv].
+#' 
 #' 
 #' @references
 #' `r format_bib("piller_2026")`
@@ -66,11 +67,10 @@ pipeline_survtoregr_pv <- function(learner, tau, predict_type = "survival", pv_t
   gr$add_edge(src_id = "trafotask_survregr_pv", dst_id = "nop", src_channel = "data", dst_channel = "input")
   gr$add_edge(src_id = "nop", dst_id = "trafopred_regrsurv_pv", src_channel = "output", dst_channel = "data")
   
-  # create_grlrn(gr, graph_learner)
+  mlr3proba::create_grlrn(gr, graph_learner)
 }
 
-# mlr_graphs$add("survtoregr_pv", pipeline_survtoregr_pv)
-# register_graph("survtoregr_pv", pipeline_survtoregr_pv)
+register_graph("survtoregr_pv", pipeline_survtoregr_pv)
 
 
 run_test = FALSE
