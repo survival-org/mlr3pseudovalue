@@ -66,17 +66,13 @@ PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
         pred = input[[1]]
         data = input[[2]]
 
-        # pred gives enviroment of PredictionRegr -> 
-        # pv should exist --> build matrix with reponse variable (pv). 
-        surv = matrix(data = pred$response, ncol = 1)
 
         # Prediction of Regression Task gives directly the prediction for
         # Survival Task
         p = PredictionSurv$new(
-          row_ids = pred$row_ids,
-          crank = surv,
-          distr = surv,
-          truth = survival::Surv(data$times, data$status)
+          row_ids = data$original_id,
+          truth = survival::Surv(data$times, data$status),
+          crank = -pred$response
         )
 
         list(p)
