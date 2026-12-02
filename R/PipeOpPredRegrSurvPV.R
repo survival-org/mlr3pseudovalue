@@ -70,7 +70,7 @@ PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
         # Prediction of Regression Task gives directly the prediction for
         # Survival Task
         p = PredictionSurv$new(
-          row_ids = data$original_id,
+          row_ids = data$row_ids,
           truth = survival::Surv(data$times, data$status),
           crank = -pred$response
         )
