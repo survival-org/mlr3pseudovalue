@@ -149,22 +149,6 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
   private = list(
     .train = function(input) {
       task = input[[1L]]
-      # data = task$data()
-      # times = task$times()
-      # status = task$status()
-      
-      
-      # cat("\n--- PIPEOP TRAIN START ---\n")
-      
-      # print(class(task))
-      # print(task$target_names)
-      # print(task$feature_names)
-      # print(task$nrow)
-      
-      
-      # surv_data = data.frame(times = times, status = status)
-      # time_var = task$target_names[1]
-      # cens_var = task$target_names[2]
       psv = self$param_set$values
       tau = psv$tau
       predict_type = psv$predict_type
@@ -178,18 +162,9 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       
       # calculating pseudo-values:
       
-      # cat("Times length:", length(task$times()), "\n")
-      # cat("Status length:", length(task$status()), "\n")
-      
       d = data.frame(time = task$times(), status = task$status())
       surv_fit = do.call(survival::survfit,
                          list(formula = survival::Surv(time, status) ~ 1, data = d))
-      
-      
-      # cat("fit_call:", surv_fit$call, "\n")
-      # cat("fit_nrows:", nrow(fit$model), "\n")
-      # cat("Task:", task$nrow, "\n")
-      # cat("Fit n:", surv_fit$n, "\n")
       
       sum_fit <- summary(surv_fit)
       km <- summary(surv_fit, time = tau)$surv
@@ -220,48 +195,22 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
         }, numeric(1))
       }
       
-      # Try to get faster version: 
-      
-      # pv_influence2 <- function(times, status) {
-      #  d_na <- diff(c(0, na))
-      #  risk_ind <- vector("numeric", length = length(d_na))
-      #  count_process <- vector("numeric", length = length(d_na))
-        
-      #  for(i in seq(times)) {
-      #    risk_ind[i] <- ifelse(summary(fit)$time[time_before_tau] <= times[i], 1, 0)
-      #    count_process[i] <- ifelse(summary(fit)$time[time_before_tau] == times[i] & status[i] == 1, 1, 0)
-      #  }
-          
-      #  km * (1 + sum((risk_ind * d_na - count_process)/risk_ind_mean))
-      #}
-
-      # Wouldnt be really faster due to two for loops 
-      
       # Take IJ instead of Jackknife: 
       
       # PV for D_train with IJ: 
-      # pv_false <- survival::pseudo(surv_fit, times = tau, type = predict_type, collapse = FALSE)
       pv = survival::pseudo(surv_fit, times = tau, type = predict_type)
-      
-      
-      # cat("PV false length:", length(pv_false), "\n")
-      # cat("PV false dim:", dim(pv_false), "\n")
-      # cat("PV length:", length(pv), "\n")
-      # cat("PV dimensions:", dim(pv), "\n")
-      # cat("Tau:", tau, "\n")
-      # cat("Predict type:", predict_type, "\n")
       
       names(pv) <- NULL
       
       data = task$data()
       data$original_id = task$row_ids
+      # add pseudo-values to original data:
+      data[["pv"]] = pv
+      
       backend_data = mlr3::as_data_backend(
         data,
         primary_key = "original_id"
       )
-      
-      # add pseudo-values to original data:
-      data[["pv"]] = pv
       
       time_var = task$target_names[1]
       cens_var = task$target_names[2]
