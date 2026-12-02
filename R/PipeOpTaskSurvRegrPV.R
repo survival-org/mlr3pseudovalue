@@ -207,17 +207,18 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       # add pseudo-values to original data:
       data[["pv"]] = pv
       
+      # remove time and status target:
+      time_var = task$target_names[1]
+      cens_var = task$target_names[2]
+      
+      data[[time_var]] = NULL
+      data[[cens_var]] = NULL
+      
+      # set key to original_id: 
       backend_data = mlr3::as_data_backend(
         data,
         primary_key = "original_id"
       )
-      
-      time_var = task$target_names[1]
-      cens_var = task$target_names[2]
-      
-      # remove time and status target:
-      data[[time_var]] = NULL
-      data[[cens_var]] = NULL
       
       # setting self$state:
       self$state$tau = tau
@@ -255,26 +256,29 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
     
       data = task$data()
       data$original_id = task$row_ids
+      
+      # add pv to the original data:
+      data[["pv"]] = pv
+      
+      # remove time and status target:
+      time_var = task$target_names[1]
+      status_var = task$target_names[2]
+      data[[time_var]] = NULL
+      data[[status_var]] = NULL
+      
+      # add pv to the original data:
+      data[["pv"]] = pv
+      
+      # set key to original_id: 
       backend_data = mlr3::as_data_backend(
         data,
         primary_key = "original_id"
       )
       
-      time_var = task$target_names[1]
-      status_var = task$target_names[2]
-      
-      # remove time and status target:
-      
-      data[[time_var]] = NULL
-      data[[status_var]] = NULL
-      
-      # add pv to the original data:
-      
-      data[["pv"]] = pv
-      
       # create regression task
       task_regr = TaskRegr$new(id = paste0(task$id, "_PV"), backend = backend_data,
                                target = "pv")
+      
 
       # keep original data
       data = list(
