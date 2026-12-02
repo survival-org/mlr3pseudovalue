@@ -266,9 +266,6 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       data[[time_var]] = NULL
       data[[status_var]] = NULL
       
-      # add pv to the original data:
-      data[["pv"]] = pv
-      
       # set key to original_id: 
       backend_data = mlr3::as_data_backend(
         data,
