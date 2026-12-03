@@ -41,10 +41,31 @@
 #' @references
 #' `r format_bib("piller_2026")`
 #' 
-#' @examplesIf condition
-#' # example code
-#' 
-#' 
+#' @examplesIf  mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3learners"), quietly = TRUE)
+#' \dontrun{
+#'   library(mlr3)
+#'   library(mlr3learners)
+#'   library(mlr3pipelines)
+#'   
+#'   task = tsk("lung")
+#'   part = partition(task)
+#'   
+#'   grlrn = ppl(
+#'   "survtoregr_pv",
+#'   learner = lrn("regr.lm"),
+#'   tau = 500,
+#'   predict_type = "survival",
+#'   pv_test = "none",
+#'   graph_learner = TRUE
+#'   )
+#'   grlrn$train(task, row_ids = part$train)
+#'   pred = grlrn$test(task, row_ids = part$test)
+#'   pred  # crank prediction
+#'   
+#'   # score prediction
+#'   pred$score(msr("surv.cindex")) # C-index
+#' }
+#' @export
 pipeline_survtoregr_pv <- function(learner, tau, predict_type = "survival", pv_test = "none", graph_learner = FALSE) {
   # Checking arguments:
   mlr3::assert_learner(learner, task_type = "regr")
