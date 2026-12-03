@@ -1,4 +1,4 @@
-test_that("pipeline runs without error" {
+test_that("pipeline runs without error", {
   task <- tsk("lung")
   part <- partition(task)
   grlrn = ppl("survtoregr_pv",
@@ -9,9 +9,9 @@ test_that("pipeline runs without error" {
   expect_no_error(grlrn$predict(task, row_ids = part$test))
 })
 
-test_that("pipeline runs without error when pv_test is set to influence" {
+test_that("pipeline runs without error when pv_test is set to influence", {
   task <- tsk("lung")
-  part <- partition("task")
+  part <- partition(task)
   grlrn = ppl("survtoregr_pv",
             learner = lrn("regr.gam"),
             tau = 50,
