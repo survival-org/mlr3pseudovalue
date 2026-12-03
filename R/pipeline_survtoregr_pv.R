@@ -1,7 +1,7 @@
 #' @template pipeline
 #' @templateVar pipeop [PipeOpTaskSurvRegrPV] and [PipeOpPredRegrSurvPV]
 #' @templateVar id survtoregr_pv
-#' @templateVar title Survival to Regression reduction using PV
+#' @templateVar title Survival to Regression Reduction using PV
 #' 
 #' @param learner [LearnerRegr][mlr3::LearnerRegr]\cr
 #' Regression learner to fit the transformed [TaskRegr][mlr3::TaskRegr].
@@ -67,7 +67,7 @@ pipeline_survtoregr_pv <- function(learner, tau, predict_type = "survival", pv_t
   gr$add_edge(src_id = "trafotask_survregr_pv", dst_id = "nop", src_channel = "data", dst_channel = "input")
   gr$add_edge(src_id = "nop", dst_id = "trafopred_regrsurv_pv", src_channel = "output", dst_channel = "data")
   
-  mlr3proba::create_grlrn(gr, graph_learner)
+  create_grlrn(gr, graph_learner)
 }
 
 register_graph("survtoregr_pv", pipeline_survtoregr_pv)

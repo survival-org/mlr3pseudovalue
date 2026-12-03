@@ -29,7 +29,7 @@
 #' The properties that are used for this calculation are the one calculated during training.
 #' 
 #' @section Dictionary:
-#' This [PipeOP][mlr3pipelines::PipeOP] can be instantiated via the
+#' This [PipeOP][mlr3pipelines::PipeOp] can be instantiated via the
 #' [dictionary][mlr3misc::Dictionary] [mlr3pipelines::mlr_pipeops]
 #' or with the associated sugar function [mlr3pipelines::po()]:
 #' ```

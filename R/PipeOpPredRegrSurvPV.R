@@ -35,6 +35,8 @@ PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
   public = list(
     #' @description
     #' Creates a new instance of this [R6][R6::R6Class] class.
+    #' @param id (character(1))\cr
+    #' Identifier of the resulting object.
     initialize = function(id = "trafopred_regrsurv_pv") {
       super$initialize(
       id = id,
