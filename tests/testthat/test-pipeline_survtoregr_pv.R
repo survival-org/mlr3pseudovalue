@@ -1,7 +1,7 @@
 test_that("pipeline runs without error", {
   task <- tsk("lung")
   part <- partition(task)
-  grlrn = ppl("survtoregr_pv",
+  grlrn = mlr3pipelines::ppl("survtoregr_pv",
             learner = lrn("regr.gam"),
             tau = 50,
             graph_learner = TRUE)
@@ -12,7 +12,7 @@ test_that("pipeline runs without error", {
 test_that("pipeline runs without error when pv_test is set to influence", {
   task <- tsk("lung")
   part <- partition(task)
-  grlrn = ppl("survtoregr_pv",
+  grlrn = mlr3pipelines::ppl("survtoregr_pv",
             learner = lrn("regr.gam"),
             tau = 50,
             pv_test = "influence",
@@ -24,7 +24,7 @@ test_that("pipeline runs without error when pv_test is set to influence", {
 test_that("pipeline returns a SurvPred object", {
   task <- tsk("lung")
   part <- partition(task)
-  grlrn = ppl("survtoregr_pv",
+  grlrn = mlr3pipelines::ppl("survtoregr_pv",
             learner = lrn("regr.gam"),
             tau = 50,
             graph_learner = TRUE)
@@ -37,7 +37,7 @@ test_that("pipeline returns a SurvPred object", {
 test_that("pipeline prediction has expected length", {
   task <- tsk("lung")
   part <- partition(task)
-  grlrn = ppl("survtoregr_pv",
+  grlrn = mlr3pipelines::ppl("survtoregr_pv",
             learner = lrn("regr.gam"),
             tau = 50,
             graph_learner = TRUE)
@@ -50,7 +50,7 @@ test_that("pipeline prediction has expected length", {
 test_that("relevant metrics to evaluate pipeline prediction can be computed", {
   task <- tsk("lung")
   part <- partition(task)
-  grlrn = ppl("survtoregr_pv",
+  grlrn = mlr3pipelines::ppl("survtoregr_pv",
             learner = lrn("regr.gam"),
             tau = 50,
             graph_learner = TRUE)
@@ -65,7 +65,7 @@ test_that("relevant metrics to evaluate pipeline prediction can be computed", {
 test_that("right row_ids get carried over", {
   task = tsk("rats")
   part = partition(task)
-  grlrn = ppl("survtoregr_pv",
+  grlrn = mlr3pipelines::ppl("survtoregr_pv",
               learner = lrn("regr.lm"),
               tau = 50,
               graph_learner = TRUE)
@@ -85,7 +85,7 @@ test_that("crank has the right sign", {
   task_train = task$clone()$filter(part$train)
   task_test = task$clone()$filter(part$test)
   
-  grlrn = ppl("survtoregr_pv",
+  grlrn = mlr3pipelines::ppl("survtoregr_pv",
             learner = lrn("regr.lm"),
             tau = 80,
             graph_learner = TRUE)

@@ -73,7 +73,6 @@
 #' a *TaskRegr* can still work. 
 #' Per default set to `"none"`.
 #'
-#'
 #' @references
 #' `r format_bib("piller_2026")`
 #' `r format_bib("overgaard_2017")`
@@ -171,6 +170,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       km <- summary(surv_fit, time = tau)$surv
       time_before_tau <- which(sum_fit$time <= tau)
       na <- sum_fit$cumhaz[time_before_tau]
+      d_na <- diff(c(0, na))
       risk_ind_mean <- sum_fit$n.risk[time_before_tau] / sum_fit$n
       
       
@@ -178,7 +178,6 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       # -> necessary to store it and apply it later on unseen D_test if one want "pv" on D_test
       
       pv_influence <- function(t, s) {
-        d_na <- diff(c(0, na))
         
         vapply(seq(t), function(i) {
           risk_ind <- ifelse(sum_fit$time[time_before_tau] <= t[i], 1, 0)
