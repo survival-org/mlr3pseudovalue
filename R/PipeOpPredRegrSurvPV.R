@@ -68,8 +68,7 @@ PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
         pred = input[[1]]
         data = input[[2]]
 
-
-        # Prediction of Regression Task gives directly the prediction for
+        # Prediction of Regression Task gives directly the prediction for the
         # Survival Task
         p = PredictionSurv$new(
           row_ids = data$row_ids,

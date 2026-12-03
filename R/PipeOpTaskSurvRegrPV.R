@@ -160,11 +160,12 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       max_event_time = max(task$unique_event_times())
       stopifnot(tau <= max_event_time)
       
-      # calculating pseudo-values:
+      # calculating the pseudo-values:
       
       d = data.frame(time = task$times(), status = task$status())
       surv_fit = do.call(survival::survfit,
-                         list(formula = survival::Surv(time, status) ~ 1, data = d))
+                         list(formula = survival::Surv(time, status) ~ 1, 
+                              data = d))
       
       sum_fit <- summary(surv_fit)
       km <- summary(surv_fit, time = tau)$surv
@@ -173,17 +174,8 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       risk_ind_mean <- sum_fit$n.risk[time_before_tau] / sum_fit$n
       
       
-      # Influence function (IF):
+      # influence function:
       # -> necessary to store it and apply it later on unseen D_test if one want "pv" on D_test
-      
-      # pv_influence <- function(t_i, status_i) {
-      #  d_na <- diff(c(0, na))
-      #  risk_ind <- ifelse(summary(fit)$time[time_before_tau] <= t_i, 1, 0)
-      #  count_process <- ifelse(summary(fit)$time[time_before_tau] == t_i & status_i == 1, 1, 0)
-      #  1 + sum((risk_ind * d_na - count_process) / risk_ind_mean) 
-      #}
-      
-      # Trying to get pv_influence operate on vector level:
       
       pv_influence <- function(t, s) {
         d_na <- diff(c(0, na))
@@ -195,8 +187,6 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
         }, numeric(1))
       }
       
-      # Take IJ instead of Jackknife: 
-      
       # PV for D_train with IJ: 
       pv = survival::pseudo(surv_fit, times = tau, type = predict_type)
       
@@ -204,6 +194,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       
       data = task$data()
       data$original_id = task$row_ids
+      
       # add pseudo-values to original data:
       data[["pv"]] = pv
       
@@ -248,7 +239,6 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
         risk_ind_mean = state$risk_ind_mean
         pv_influence = state$pv_influence
         
-        # pv = pv_influence(state, task$times(), task$status())
         pv = pv_influence(task$times(), task$status())
       } else {
         pv = NA_real_
@@ -275,7 +265,6 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       # create regression task
       task_regr = TaskRegr$new(id = paste0(task$id, "_PV"), backend = backend_data,
                                target = "pv")
-      
 
       # keep original data
       data = list(

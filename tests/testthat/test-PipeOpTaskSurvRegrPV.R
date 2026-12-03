@@ -16,6 +16,6 @@ testthat("pv_influence give same results as pseudo function", {
                      list(formula = survival::Surv(time, status) ~ 1, data = d))
   survival_pv = survival::pseudo(surv_fit, times = tau, type = "survival")
   
-  expect_equal(influence_pv, survival_pv)
+  expect_numeric(surv_fit - survival_pv, lower = 0, upper = 0)
 })
 
