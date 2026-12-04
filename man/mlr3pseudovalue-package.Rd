@@ -21,7 +21,6 @@ Useful links:
 
 Authors:
 \itemize{
-  \item Andreas Bender \email{bender.at.R@gmail.com} (\href{https://orcid.org/0000-0001-5628-8611}{ORCID})
   \item Bela Hassan \email{Laurin.Hassan@campus.lmu.de}
 }
 
