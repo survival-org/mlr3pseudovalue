@@ -5,6 +5,7 @@
 #' @import mlr3proba
 #' @importFrom R6 R6Class
 #' @importFrom stats predict
+#' @importFrom mlr3misc format_bib
 "_PACKAGE"
 
 # Registration machinery for mlr3 extension packages.

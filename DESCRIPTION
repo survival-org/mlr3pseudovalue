@@ -40,7 +40,11 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Collate:
     'aaa.R'
+    'helpers.R'
+    'bibentries.R'
     'PipeOpPredRegrSurvPV.R'
     'PipeOpTaskSurvRegrPV.R'
+    'pipeline_survtoregr_pv.R'
     'zzz.R'
 Config/roxygen2/version: 8.1.0
+RoxygenNote: 7.3.2
