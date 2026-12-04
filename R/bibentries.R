@@ -11,7 +11,7 @@ bibentries = c(
   ),
   piller_2026 = bibentry("article",
     title = "Reduction techniques for survival analysis",
-    author = "Piller, Johannes and Orsini, Léa and Wiegrebe, Simon and Langbein, Sophie Hanna and
+    author = "Piller, Johannes and Orsini, L\u00e1a and Wiegrebe, Simon and Langbein, Sophie Hanna and
               Burk, Lukas and Zobolas, John and Studener, Philip and Goeswein, Markus and Bender, Andreas",
     journal = "Lifetime Data Analysis",
     volume = "32",

@@ -8,9 +8,9 @@
 #'
 #' The pseudo values give a new target variable which can be used for classical
 #' regression learners. For the calculation of these pseudo values, this fomular can be
-#' used (Piller et al., 2026):
+#' used (Piller et al. 2026):
 #'
-#' \eqn{\theta_i} = n \times \eqn{\theta} - (n - 1) \times \eqn{\theta}^(-i)
+#' \eqn{\theta_i} = n \eqn{\times} \eqn{\theta} - (n - 1) \eqn{\times} \eqn{\theta}^(-i)
 #'
 #' This is the classical jackknife approach. But, in order to enable the classical ml-workflow, the
 #' infinitesimal jackknife pseudo-values are used in this implementation.

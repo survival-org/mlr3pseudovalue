@@ -9,13 +9,11 @@
 #' @param tau (`numeric()`)\cr
 #' Predefined time point for the *PV* reduction method. Observations with time larger than \eqn{\tau} are censored.
 #' Must be less or equal to the maximum event time.
-#' 
 #' @param predict_type (`character`)\cr
-#' Determines the target variable \theta. The parameter is directly used in the infinitesimal jackknife
+#' Determines the target variable \eqn{\theta}. The parameter is directly used in the infinitesimal jackknife
 #' calculation of *survival::pseudo()*. It has to be one of these thwo options:
 #' "`survival`" (for the survival function) or "`rmst`" (for the restricted mean survival time).
 #' Is set to "`survival`" per default.
-#' 
 #' @param pv_test (`character`)\cr
 #' Determines wheter the pseudo-values gets calculated for the testset or not.
 #' Has two options: "`none`" or "`influence`".
@@ -23,7 +21,6 @@
 #' a *TaskRegr* can still work. 
 #' `"influence"`: Builds the target from the stored influence function from .train().
 #' Per default set to `"none"`.
-#' 
 #' @param graph_learner (`logical(1)`)\cr
 #' If `TRUE` returns wraps the [Graph][mlr3pipelines::Graph] as a
 #' [GraphLearner][mlr3pipelines::GraphLearner] otherwise (default) returns as a `Graph`.
