@@ -1,4 +1,6 @@
 test_that("pipeline runs without error", {
+  mlr3misc::require_namespaces(c("mlr3", "mlr3pipelines", "mlr3learners"), quietly = TRUE)
+  
   task <- tsk("lung")
   part <- partition(task)
   grlrn = mlr3pipelines::ppl("survtoregr_pv",
@@ -31,7 +33,7 @@ test_that("pipeline returns a SurvPred object", {
   grlrn$train(task, row_ids = part$train)
   grlrn_pred = grlrn$predict(task, row_ids = part$test)
   
-  expect_r6_class(grlrn_pred, "PredictionSurv")
+  checkmate::expect_r6(grlrn_pred, "PredictionSurv")
 }) 
 
 test_that("pipeline prediction has expected length", {
@@ -44,7 +46,7 @@ test_that("pipeline prediction has expected length", {
   grlrn$train(task, row_ids = part$train)
   grlrn_pred = grlrn$predict(task, row_ids = part$test)
   
-  expect_equal(length(grlrn$row_ids), length(part$test))
+  expect_equal(length(grlrn_pred$row_ids), length(part$test))
 })
 
 test_that("relevant metrics to evaluate pipeline prediction can be computed", {
@@ -85,13 +87,21 @@ test_that("crank has the right sign", {
   task_train = task$clone()$filter(part$train)
   task_test = task$clone()$filter(part$test)
   
-  grlrn = mlr3pipelines::ppl("survtoregr_pv",
-            learner = lrn("regr.lm"),
-            tau = 80,
-            graph_learner = TRUE)
-  grlrn$train(task, row_ids = part$train)
-  grlrn_pred = grlrn$predict(task, row_ids = part$test)
-  new_c_index = grlrn_pred$score(msr("surv.cindex"))
+  grlrn_ipcw = mlr3pipelines::ppl("survtoclassif_IPCW",
+              learner = lrn("classif.log_reg"),
+              tau = 80,
+              graph_learner = TRUE)
+  grlrn_ipcw$train(task, row_ids = part$train)
+  grlrn_ipcw_pred = grlrn_ipcw$predict(task, row_ids = part$test)
+  ipcw_c_index = grlrn_ipcw_pred$score(msr("surv.cindex"))
   
-  expect_numeric((new_c_index - 0.81), lower = 0, upper = 0)
+  grlrn_pv = mlr3pipelines::ppl("survtoregr_pv",
+            learner = lrn("regr.lm"),
+            tau = 60,
+            graph_learner = TRUE)
+  grlrn_pv$train(task, row_ids = part$train)
+  grlrn_pv_pred = grlrn$predict(task, row_ids = part$test)
+  pv_c_index = grlrn_pred$score(msr("surv.cindex"))
+  
+  expect_lt(abs(pv_c_index - ipcw_c_index), abs((1 - pv_c_index) - ipcw_c_index))
 })

@@ -9,14 +9,11 @@ test_that("pv_influence give same results as pseudo function", {
   
   tau = po$state$tau
   pv_influence = po$state$pv_influence
-  influence_pv = pv_influence(task_train$times(), task_train$status())
   
   d = data.frame(time = task_train$times(), status = task_train$status())
-  surv_fit = do.call(survival::survfit,
-                     list(formula = survival::Surv(time, status) ~ 1, data = d))
-  survival_pv = survival::pseudo(surv_fit, times = tau, type = "survival")
-  diff_pv = surv_fit - survival_pv
+  fit = do.call(survival::survfit,
+                list(formula = survival::Surv(time, status) ~ 1, data = d))
   
-  expect_numeric(diff_pv, lower = 0, upper = 0)
+  expect_equal(pv_influence(task_train$times(), task_train$status()),
+               unname(survival::pseudo(fit, times = tau, type = "survival")))
 })
-

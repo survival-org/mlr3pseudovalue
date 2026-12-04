@@ -124,7 +124,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
     initialize = function(id = "trafotask_survregr_pv") {
       param_set = paradox::ps(
         tau = paradox::p_dbl(0),
-        predict_type = paradox::p_fct(levels = c("survival", "rmst", "pstate"), init = "survival"),
+        predict_type = paradox::p_fct(levels = c("survival", "rmst"), init = "survival"),
         pv_test = paradox::p_fct(levels = c("influence", "none"), init = "none")
       )
 
@@ -158,6 +158,12 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       check_tau = checkmate::assertNumber(tau, null.ok = FALSE)
       max_event_time = max(task$unique_event_times())
       stopifnot(tau <= max_event_time)
+      
+      # stop training for "rmst" and influence function:
+      if (pv_test == "influence" & predict_type != "survival") {
+        stop("pv_test = `influence` is currently only implemented for predict_type = `survival`")
+      }
+      
       
       # calculating the pseudo-values:
       
