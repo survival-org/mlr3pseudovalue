@@ -5,7 +5,6 @@
 #' 
 #' @param learner [LearnerRegr][mlr3::LearnerRegr]\cr
 #' Regression learner to fit the transformed [TaskRegr][mlr3::TaskRegr].
-#' 
 #' @param tau (`numeric()`)\cr
 #' Predefined time point for the *PV* reduction method. Observations with time larger than \eqn{\tau} are censored.
 #' Must be less or equal to the maximum event time.
@@ -25,7 +24,6 @@
 #' If `TRUE` returns wraps the [Graph][mlr3pipelines::Graph] as a
 #' [GraphLearner][mlr3pipelines::GraphLearner] otherwise (default) returns as a `Graph`.
 #' 
-#' 
 #' @details
 #' The pipeline consists of the following steps:
 #'
@@ -34,10 +32,8 @@
 #' 3. [PipeOpPredRegrSurvPV] transforms the resulting [PredictionRegr][mlr3::PredictionRegr]
 #' to [PredictionSurv].
 #' 
-#' 
 #' @references
 #' `r format_bib("piller_2026")`
-#' 
 #' 
 #' @examplesIf  mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3learners"), quietly = TRUE)
 #' \dontrun{
