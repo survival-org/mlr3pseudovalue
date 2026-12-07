@@ -78,7 +78,7 @@ test_that("right row_ids get carried over", {
   task_test = task$clone()$filter(part$test)
   test_row_ids = task_test$row_ids
   
-  expect_numeric(grlrn_pred_row_ids - test_row_ids, lower = 0, upper = 0)
+  expect_equal(grlrn_pred_row_ids, test_row_ids)
 })
 
 test_that("crank has the right sign", {
@@ -120,4 +120,23 @@ test_that("error returns for predict_type = `rmst` and pv_test = `influence`", {
   expect_error(grlrn$train(task, row_ids = part$train),
     "pv_test = `influence` is currently only implemented for predict_type = `survival`"
   )
+})
+
+test_that("crank is the negative of the predicted pseudo-value", {
+  task = tsk("lung")
+  part = partition(task)
+  
+  po_pv = mlr3pipelines::po("trafotask_survregr_pv", tau = 365)
+  task_regr_train = po_pv$train(list(task$clone()$filter(part$train)))[[1L]]
+  out = po_pv$predict(list(task$clone()$filter(part$test)))
+  
+  learner = lrn("regr.lm")
+  learner$train(task_regr_train)
+  pred_regr = learner$predict(out[[1L]])
+  
+  po_surv = mlr3pipelines::po("trafopred_regrsurv_pv")
+  pred_surv = po_surv$predict(list(pred = pred_regr, data = out[[2L]]))[[1L]]
+  
+  # a larger pseudo-value means a larger survival probability, hence a lower risk
+  expect_equal(pred_surv$crank, -pred_regr$response)
 })
