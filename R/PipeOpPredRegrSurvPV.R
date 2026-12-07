@@ -26,9 +26,8 @@
 #'
 #' @references
 #' `r format_bib("piller_2026")`
-#' @seealso
+#' @seealso [pipeline_survtoregr_pv]
 #' @family Transformation PipeOps
-#' EVTL EXAMPLE CODE
 #' @export
 PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
   inherit = mlr3pipelines::PipeOp,
@@ -36,6 +35,8 @@ PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
   public = list(
     #' @description
     #' Creates a new instance of this [R6][R6::R6Class] class.
+    #' @param id (character(1))\cr
+    #' Identifier of the resulting object.
     initialize = function(id = "trafopred_regrsurv_pv") {
       super$initialize(
       id = id,
@@ -67,17 +68,12 @@ PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
         pred = input[[1]]
         data = input[[2]]
 
-        # pred gives enviroment of PredictionRegr -> 
-        # pv should exist --> build matrix with reponse variable (pv). 
-        surv = matrix(data = pred$response, ncol = 1)
-
-        # Prediction of Regression Task gives directly the prediction for
+        # Prediction of Regression Task gives directly the prediction for the
         # Survival Task
         p = PredictionSurv$new(
-          row_ids = pred$row_ids,
-          crank = surv,
-          distr = surv,
-          truth = survival::Surv(data$times, data$status)
+          row_ids = data$row_ids,
+          truth = survival::Surv(data$times, data$status),
+          crank = -pred$response
         )
 
         list(p)
@@ -90,5 +86,4 @@ PipeOpPredRegrSurvPV <- R6Class("PipeOpPredRegrSurvPV",
   )
 )
 
-# mlr_pipeops$add("trafopred_regrsurv_pv", PipeOpPredRegrSurvPV)
-# register_pipeop("trafopred_regrsurv_pv", PipeOpPredRegrSurvPV)
+register_pipeop("trafopred_regrsurv_pv", PipeOpPredRegrSurvPV)
