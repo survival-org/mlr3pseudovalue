@@ -66,7 +66,6 @@ ppl("survtoregr_pv")
 
 \examples{
 \dontshow{if ( mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3learners"), quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
-\dontrun{
   library(mlr3)
   library(mlr3learners)
   library(mlr3pipelines)
@@ -83,12 +82,11 @@ ppl("survtoregr_pv")
   graph_learner = TRUE
   )
   grlrn$train(task, row_ids = part$train)
-  pred = grlrn$test(task, row_ids = part$test)
+  pred = grlrn$predict(task, row_ids = part$test)
   pred  # crank prediction
   
   # score prediction
   pred$score(msr("surv.cindex")) # C-index
-}
 \dontshow{\}) # examplesIf}
 }
 \references{

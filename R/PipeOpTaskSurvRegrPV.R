@@ -79,8 +79,7 @@
 #'
 #' @seealso [pipeline_survtoregr_pv]
 #' @family Transformation PipeOps
-#' @examplesIf (mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3extralearners"), quietly = TRUE))
-#' \dontrun{
+#' @examplesIf (mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3learners"), quietly = TRUE))
 #'   library(mlr3)
 #'   library(mlr3learners)
 #'   library(mlr3pipelines)
@@ -93,7 +92,9 @@
 #'   task_test = task$clone()$filter(part$test)
 #'   
 #'   # define the pv pipeop:
-#'   po_pv = po("trafotask_survregr_pv", tau = 365)
+#'   # pv_test = "influence" also gives the test task a pseudo-value target,
+#'   # without it the target of the test task is all-NA and cannot be scored
+#'   po_pv = po("trafotask_survregr_pv", tau = 365, pv_test = "influence")
 #'   
 #'   # during training, output is a regression task
 #'   task_regr_train = po_pv$train(list(task_train))[[1]]
@@ -104,7 +105,7 @@
 #'   task_regr_test
 #'   
 #'   # train regr learner on regression task formed during train
-#'   learner = lrn("regr.gam")
+#'   learner = lrn("regr.lm")
 #'   learner$train(task_regr_train)
 #'   
 #'   # predict from regr learner using the test output task
@@ -113,7 +114,6 @@
 #'   # evaluate prediction with regr measures
 #'   p$score(msr("regr.mse"))
 #'   p$score(msr("regr.mae"))
-#' }
 #' @export
 PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
   inherit = mlr3pipelines::PipeOp,
