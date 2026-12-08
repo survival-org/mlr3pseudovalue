@@ -226,6 +226,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       self$state$risk_ind_mean = risk_ind_mean
       self$state$pv_influence = pv_influence
       self$state$pv_test = pv_test
+      self$state$predict_type = predict_type
       
       # create regression task:
       task_pv = TaskRegr$new(id = paste0(task$id, "_PV"), backend = backend_data,
@@ -275,7 +276,8 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
         row_ids = task$row_ids,
         times = task$times(),
         status = task$status(),
-        tau = tau
+        tau = tau,
+        predict_type = state$predict_type
       )
       list(task_regr, data)
     }

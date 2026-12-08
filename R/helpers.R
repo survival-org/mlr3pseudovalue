@@ -68,3 +68,20 @@ pv_influence_km = function(km, tau, event_time, d_na, risk_mean, all_time,
     km * (1 - (event_term - compensator))
   }
 }
+
+#' Clip predictions to `[0, upper]` and report how many were outside
+#'
+#' @param x (`numeric()`)\cr Predictions.
+#' @param upper (`numeric(1)`)\cr Upper bound of the valid range.
+#' @param what (`character(1)`)\cr Name of the quantity, used in the warning.
+#' @return `x`, clipped to `[0, upper]`.
+#' @noRd
+clip_range = function(x, upper, what) {
+  out = !is.na(x) & (x < 0 | x > upper)
+  if (any(out)) {
+    warning(sprintf("%d of %d predicted %s were outside [0, %s] and were clipped.",
+                    sum(out), length(x), what, format(upper)), call. = FALSE)
+    x = pmin(pmax(x, 0), upper)
+  }
+  x
+}

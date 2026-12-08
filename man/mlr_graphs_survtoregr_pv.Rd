@@ -10,6 +10,7 @@ pipeline_survtoregr_pv(
   tau,
   predict_type = "survival",
   pv_test = "none",
+  response_trafo = NULL,
   graph_learner = FALSE
 )
 }
@@ -34,6 +35,10 @@ Has two options: "\code{none}" or "\code{influence}".
 a \emph{TaskRegr} can still work.
 \code{"influence"}: Builds the target from the stored influence function from .train().
 Per default set to \code{"none"}.}
+
+\item{response_trafo}{(\code{function} | \code{NULL})\cr
+Optional transformation of the regression prediction before it is mapped to
+the survival scale, see \link{PipeOpPredRegrSurvPV}. Default \code{NULL} (identity).}
 
 \item{graph_learner}{(\code{logical(1)})\cr
 If \code{TRUE} returns wraps the \link[mlr3pipelines:Graph]{Graph} as a
@@ -83,10 +88,11 @@ ppl("survtoregr_pv")
   )
   grlrn$train(task, row_ids = part$train)
   pred = grlrn$predict(task, row_ids = part$test)
-  pred  # crank prediction
+  pred  # crank and distr (survival probability at tau)
   
-  # score prediction
-  pred$score(msr("surv.cindex")) # C-index
+  # score prediction: ranking, and Brier score at tau
+  pred$score(msr("surv.cindex"))
+  pred$score(msr("surv.brier", times = 500, integrated = FALSE))
 \dontshow{\}) # examplesIf}
 }
 \references{
