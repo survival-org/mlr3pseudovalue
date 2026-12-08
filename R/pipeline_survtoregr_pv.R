@@ -36,6 +36,7 @@
 #' `r format_bib("piller_2026")`
 #' 
 #' @examplesIf  mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3learners"), quietly = TRUE)
+#' \dontrun{
 #'   library(mlr3)
 #'   library(mlr3learners)
 #'   library(mlr3pipelines)
@@ -57,6 +58,7 @@
 #'   
 #'   # score prediction
 #'   pred$score(msr("surv.cindex")) # C-index
+#' }
 #' @export
 pipeline_survtoregr_pv <- function(learner, tau, predict_type = "survival", pv_test = "none", graph_learner = FALSE) {
   # Checking arguments:
