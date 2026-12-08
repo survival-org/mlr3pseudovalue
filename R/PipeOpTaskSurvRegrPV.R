@@ -80,7 +80,6 @@
 #' @seealso [pipeline_survtoregr_pv]
 #' @family Transformation PipeOps
 #' @examplesIf (mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3learners"), quietly = TRUE))
-#' \dontrun{
 #'   library(mlr3)
 #'   library(mlr3learners)
 #'   library(mlr3pipelines)
@@ -115,7 +114,6 @@
 #'   # evaluate prediction with regr measures
 #'   p$score(msr("regr.mse"))
 #'   p$score(msr("regr.mae"))
-#' }
 #' @export
 PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
   inherit = mlr3pipelines::PipeOp,
