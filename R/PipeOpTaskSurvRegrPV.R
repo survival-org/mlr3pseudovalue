@@ -79,8 +79,7 @@
 #'
 #' @seealso [pipeline_survtoregr_pv]
 #' @family Transformation PipeOps
-#' @examplesIf (mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3extralearners"), quietly = TRUE))
-#' \dontrun{
+#' @examplesIf (mlr3misc::require_namespaces(c("mlr3pipelines", "mlr3learners"), quietly = TRUE))
 #'   library(mlr3)
 #'   library(mlr3learners)
 #'   library(mlr3pipelines)
@@ -93,7 +92,9 @@
 #'   task_test = task$clone()$filter(part$test)
 #'   
 #'   # define the pv pipeop:
-#'   po_pv = po("trafotask_survregr_pv", tau = 365)
+#'   # pv_test = "influence" also gives the test task a pseudo-value target,
+#'   # without it the target of the test task is all-NA and cannot be scored
+#'   po_pv = po("trafotask_survregr_pv", tau = 365, pv_test = "influence")
 #'   
 #'   # during training, output is a regression task
 #'   task_regr_train = po_pv$train(list(task_train))[[1]]
@@ -104,7 +105,7 @@
 #'   task_regr_test
 #'   
 #'   # train regr learner on regression task formed during train
-#'   learner = lrn("regr.gam")
+#'   learner = lrn("regr.lm")
 #'   learner$train(task_regr_train)
 #'   
 #'   # predict from regr learner using the test output task
@@ -113,7 +114,6 @@
 #'   # evaluate prediction with regr measures
 #'   p$score(msr("regr.mse"))
 #'   p$score(msr("regr.mae"))
-#' }
 #' @export
 PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
   inherit = mlr3pipelines::PipeOp,
@@ -172,25 +172,28 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
                          list(formula = survival::Surv(time, status) ~ 1, 
                               data = d))
       
-      sum_fit <- summary(surv_fit)
-      km <- summary(surv_fit, time = tau)$surv
-      time_before_tau <- which(sum_fit$time <= tau)
-      na <- sum_fit$cumhaz[time_before_tau]
-      d_na <- diff(c(0, na))
-      risk_ind_mean <- sum_fit$n.risk[time_before_tau] / sum_fit$n
+      sum_fit = summary(surv_fit)
+      km = summary(surv_fit, time = tau)$surv
+      time_before_tau = which(sum_fit$time <= tau)
+      event_time = sum_fit$time[time_before_tau]
+      na = sum_fit$cumhaz[time_before_tau]
+      d_na = diff(c(0, na))
+      risk_ind_mean = sum_fit$n.risk[time_before_tau] / sum_fit$n
       
       
       # influence function:
       # -> necessary to store it and apply it later on unseen D_test if one want "pv" on D_test
+      # The closure only sees the summary statistics of the fit, not the task.
       
-      pv_influence <- function(t, s) {
-        
-        vapply(seq(t), function(i) {
-          risk_ind <- ifelse(sum_fit$time[time_before_tau] <= t[i], 1, 0)
-          count_process <- ifelse(sum_fit$time[time_before_tau] == t[i] & s[i] == 1, 1, 0)
-          km * (1 - sum((count_process - risk_ind * d_na)/(risk_ind_mean * (1 - d_na))))
-        }, numeric(1))
-      }
+      pv_influence = pv_influence_km(
+        km = km,
+        tau = tau,
+        event_time = event_time,
+        d_na = d_na,
+        risk_mean = risk_ind_mean,
+        all_time = surv_fit$time,
+        all_n_risk = surv_fit$n.risk,
+        n = sum_fit$n)
       
       # PV for D_train with IJ: 
       pv = survival::pseudo(surv_fit, times = tau, type = predict_type)
@@ -223,6 +226,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       self$state$risk_ind_mean = risk_ind_mean
       self$state$pv_influence = pv_influence
       self$state$pv_test = pv_test
+      self$state$predict_type = predict_type
       
       # create regression task:
       task_pv = TaskRegr$new(id = paste0(task$id, "_PV"), backend = backend_data,
@@ -239,11 +243,7 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
       pv_test = state$pv_test
       
       if (identical(pv_test, "influence")) {
-        km = state$km
-        na = state$na
-        risk_ind_mean = state$risk_ind_mean
         pv_influence = state$pv_influence
-        
         pv = pv_influence(task$times(), task$status())
       } else {
         pv = NA_real_
@@ -276,7 +276,8 @@ PipeOpTaskSurvRegrPV = R6Class("PipeOpTaskSurvRegrPV",
         row_ids = task$row_ids,
         times = task$times(),
         status = task$status(),
-        tau = tau
+        tau = tau,
+        predict_type = state$predict_type
       )
       list(task_regr, data)
     }

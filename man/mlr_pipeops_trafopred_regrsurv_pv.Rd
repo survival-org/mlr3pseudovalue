@@ -31,6 +31,42 @@ transformed to a \link{PredictionSurv}.
 Only works during prediction phase.
 }
 
+\section{Parameters}{
+
+\itemize{
+\item \code{response_trafo} :: \code{function} | \code{NULL}\cr
+Optional transformation applied to the regression prediction before it is
+mapped to the survival scale, e.g. \code{stats::plogis} for a learner fitted on
+an unbounded scale. Default \code{NULL} (identity).
+}
+}
+
+\section{Predictions}{
+
+\itemize{
+\item \code{crank} is the negative regression prediction, \code{-response}, taken before
+\code{response_trafo} and before any clipping, so that ties are not introduced.
+\item For \code{predict_type = "survival"} the (transformed) prediction is the survival
+probability \eqn{S(\tau)} and is returned as \code{distr}, a one-column survival
+matrix with column name \code{tau}. Values outside \eqn{[0, 1]} are clipped with
+a warning that states how many values were affected.
+\item For \code{predict_type = "rmst"} the (transformed) prediction is the restricted
+mean survival time up to \eqn{\tau}. It is returned as \code{response}, clipped
+to \eqn{[0, \tau]} with a warning in the same way; no \code{distr} is returned.
+}
+
+The \code{distr} prediction carries information about \eqn{S(\tau)} only. Measures
+evaluated at \eqn{\tau}, such as \code{msr("surv.brier", times = tau, integrated = FALSE)}, are valid. Measures that use the whole distribution
+(integrated Brier/Graf score, log-loss, RCLL, D-calibration) run without error,
+but their results are meaningless, because the matrix implies
+\eqn{S(t) = 1} before \eqn{\tau} and \eqn{S(t) = S(\tau)} after it.
+
+A transformation applied after fitting is not the same model as a link
+function inside the learner (e.g. a GEE with logit or cloglog link on the
+pseudo-values). Where a learner with a suitable link is available, it is
+preferable to \code{response_trafo}.
+}
+
 \references{
 Piller, Johannes, Orsini, Láa, Wiegrebe, Simon, Langbein, Hanna S, Burk, Lukas, Zobolas, John, Studener, Philip, Goeswein, Markus, Bender, Andreas (2026).
 \dQuote{Reduction techniques for survival analysis.}
@@ -51,7 +87,7 @@ Other Transformation PipeOps:
 \if{html}{\out{<div class="r6-active-bindings">}}
 \describe{
 \item{\code{predict_type}}{(\code{character(1)})\cr
-Returns the active predict type of this PipeOp, which is \code{"crank"}}
+Returns the active predict type of this PipeOp, which is \code{"distr"}}
 }
 \if{html}{\out{</div>}}
 }
@@ -78,7 +114,7 @@ Returns the active predict type of this PipeOp, which is \code{"crank"}}
 \subsection{Method \code{new()}}{
 Creates a new instance of this \link[R6:R6Class]{R6} class.
 \subsection{Usage}{
-\if{html}{\out{<div class="r">}}\preformatted{PipeOpPredRegrSurvPV$new(id = "trafopred_regrsurv_pv")}\if{html}{\out{</div>}}
+\if{html}{\out{<div class="r">}}\preformatted{PipeOpPredRegrSurvPV$new(id = "trafopred_regrsurv_pv", param_vals = list())}\if{html}{\out{</div>}}
 }
 
 \subsection{Arguments}{
@@ -86,6 +122,9 @@ Creates a new instance of this \link[R6:R6Class]{R6} class.
 \describe{
 \item{\code{id}}{(character(1))\cr
 Identifier of the resulting object.}
+
+\item{\code{param_vals}}{(\code{list()})\cr
+List of hyperparameter settings.}
 }
 \if{html}{\out{</div>}}
 }
